@@ -61,7 +61,7 @@ builds new installers and replaces the previous release, so there is only ever o
 
 - **Text to speech** with a script editor: type `/` to insert an expression tag, and open **Advanced** for the voice, model and sliders
 - **Voice cloning** from a 10 to 20 second clip, uploaded or recorded in the app, with a consent check
-- **Six built-in voices** (Piper samples, male and female), with **Ryan** as the default. Each shows its license and source in the app; most are non-commercial only
+- **Three built-in voices:** Ryan (the default), Old Man and Amy. Each shows its license in the app; Ryan is non-commercial only
 - **Generation queue**, so long scripts are split into parts and you can keep working while it runs
 - **History** of everything generated, with playback, search and WAV export
 - **Two models:** Turbo (default, faster, expression tags) and Standard (exaggeration and pace controls)
