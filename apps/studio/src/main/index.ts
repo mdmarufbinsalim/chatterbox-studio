@@ -5,7 +5,8 @@ import { randomUUID } from 'node:crypto'
 import { app, BrowserWindow, dialog, ipcMain, session, shell } from 'electron'
 import { EngineProcess } from './engine'
 import { Updater } from './updater'
-import type { AddVoiceInput, EngineEvent, Voice } from '../shared/types'
+import { getTheme, loadTheme, setTheme, themeBackground } from './theme'
+import type { AddVoiceInput, EngineEvent, ThemeMode, Voice } from '../shared/types'
 
 const RELEASES_URL = 'https://github.com/mdmarufbinsalim/chatterbox-studio/releases/latest'
 
@@ -26,7 +27,7 @@ function createWindow(): void {
     minHeight: 640,
     show: false,
     title: 'Chatterbox Studio',
-    backgroundColor: '#f7f7f8',
+    backgroundColor: themeBackground(),
     autoHideMenuBar: true,
     webPreferences: {
       preload: join(__dirname, '../preload/index.cjs'),
@@ -101,6 +102,9 @@ function registerIpc(): void {
 
   ipcMain.handle('app:openData', () => shell.openPath(dataDir))
 
+  ipcMain.handle('theme:get', () => getTheme())
+  ipcMain.handle('theme:set', (_e, mode: ThemeMode) => setTheme(mode))
+
   ipcMain.handle('update:state', () => updater!.state)
   ipcMain.handle('update:check', () => updater!.check())
   ipcMain.handle('update:now', () => updater!.updateNow())
@@ -108,6 +112,7 @@ function registerIpc(): void {
 }
 
 app.whenReady().then(() => {
+  loadTheme()
   // Allow the microphone (for recording voices); deny everything else.
   session.defaultSession.setPermissionRequestHandler((_wc, permission, cb) => cb(permission === 'media'))
   updater = new Updater(

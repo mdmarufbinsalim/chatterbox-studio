@@ -102,6 +102,8 @@ export interface AddVoiceInput {
   consent: boolean
 }
 
+export type ThemeMode = 'system' | 'light' | 'dark'
+
 export interface StudioApi {
   call<T = unknown>(method: string, params?: Record<string, unknown>): Promise<T>
   onEvent(listener: (e: EngineEvent) => void): () => void
@@ -115,5 +117,7 @@ export interface StudioApi {
   checkForUpdates(): Promise<UpdateState>
   updateNow(): Promise<void>
   openReleasesPage(): Promise<void>
+  getTheme(): Promise<ThemeMode>
+  setTheme(mode: ThemeMode): Promise<ThemeMode>
   platform: string
 }

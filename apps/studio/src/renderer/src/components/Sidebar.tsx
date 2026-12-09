@@ -1,6 +1,7 @@
 import { AudioLines, FolderOpen, History, Mic2 } from 'lucide-react'
 import { useStudio, type Page } from '../store'
 import { UpdateNotice } from './Updates'
+import { ThemeSwitch } from './ThemeSwitch'
 
 const NAV: { id: Page; label: string; icon: typeof AudioLines }[] = [
   { id: 'speech', label: 'Text to Speech', icon: AudioLines },
@@ -56,6 +57,7 @@ export function Sidebar() {
         <button className="link-btn" onClick={() => window.studio.openDataFolder()}>
           <FolderOpen size={14} /> Open data folder
         </button>
+        <ThemeSwitch />
       </div>
     </aside>
   )

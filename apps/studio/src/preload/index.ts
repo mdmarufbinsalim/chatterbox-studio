@@ -18,6 +18,8 @@ const api: StudioApi = {
   checkForUpdates: () => ipcRenderer.invoke('update:check'),
   updateNow: () => ipcRenderer.invoke('update:now'),
   openReleasesPage: () => ipcRenderer.invoke('update:releases'),
+  getTheme: () => ipcRenderer.invoke('theme:get'),
+  setTheme: (mode) => ipcRenderer.invoke('theme:set', mode),
   platform: process.platform
 }
 
