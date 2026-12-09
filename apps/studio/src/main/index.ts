@@ -23,8 +23,8 @@ function createWindow(): void {
   win = new BrowserWindow({
     width: 1320,
     height: 860,
-    minWidth: 980,
-    minHeight: 640,
+    minWidth: 360,
+    minHeight: 560,
     show: false,
     title: 'Chatterbox Studio',
     backgroundColor: themeBackground(),

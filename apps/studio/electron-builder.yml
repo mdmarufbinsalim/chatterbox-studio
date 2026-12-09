@@ -36,7 +36,8 @@ linux:
     - AppImage
     - deb
   category: AudioVideo
-  icon: build/icon.png
+  # One PNG per size. The hicolor theme has no 1024x1024 folder, so a single large icon is never found.
+  icon: build/icons
   synopsis: Offline voice generation and voice cloning
   description: Generate speech offline with Chatterbox TTS. Clone voices, add expressions like laugh or sigh, and keep everything on your computer.
   syncDesktopName: true

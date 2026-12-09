@@ -1,8 +1,9 @@
 import { Download, Pause, Play, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
-import { audioUrl } from '../lib/audio'
-import { errorMessage, formatTime } from '../lib/format'
-import { useStudio } from '../store'
+import { audioUrl } from '../../lib/audio'
+import { errorMessage, formatTime } from '../../lib/format'
+import { useStudio } from '../../store'
+import { iconBtn, playBtn, truncate } from '../ui'
 
 export function PlayerBar() {
   const { nowPlaying, play, toast } = useStudio()
@@ -46,7 +47,7 @@ export function PlayerBar() {
   }
 
   return (
-    <footer className="player">
+    <footer className="flex items-center gap-2.5 border-t border-line bg-surface px-3 py-2.5 sm:gap-3.5 sm:px-4.5 md:col-start-2">
       <audio
         ref={audio}
         src={src ?? undefined}
@@ -56,15 +57,15 @@ export function PlayerBar() {
         onTimeUpdate={(e) => setTime(e.currentTarget.currentTime)}
         onLoadedMetadata={(e) => setDuration(e.currentTarget.duration)}
       />
-      <button className="play-btn" onClick={toggle} disabled={!src} aria-label={playing ? 'Pause' : 'Play'}>
+      <button className={playBtn()} onClick={toggle} disabled={!src} aria-label={playing ? 'Pause' : 'Play'}>
         {playing ? <Pause size={18} /> : <Play size={18} />}
       </button>
-      <div className="player-info">
-        <div className="player-title">{nowPlaying.title}</div>
-        <div className="player-sub">{nowPlaying.subtitle}</div>
+      <div className="w-28 min-w-0 shrink sm:w-65">
+        <div className={`font-[550] ${truncate}`}>{nowPlaying.title}</div>
+        <div className="text-xs text-muted">{nowPlaying.subtitle}</div>
       </div>
-      <div className="player-seek">
-        <span className="time">{formatTime(time)}</span>
+      <div className="flex flex-1 items-center gap-2.5 [&>input]:m-0">
+        <span className="hidden w-8.5 text-center text-xs text-muted tabular-nums sm:inline">{formatTime(time)}</span>
         <input
           type="range"
           min={0}
@@ -76,14 +77,14 @@ export function PlayerBar() {
             if (audio.current) audio.current.currentTime = Number(e.target.value)
           }}
         />
-        <span className="time">{formatTime(duration)}</span>
+        <span className="hidden w-8.5 text-center text-xs text-muted tabular-nums sm:inline">{formatTime(duration)}</span>
       </div>
       {nowPlaying.kind === 'history' && (
-        <button className="icon-btn" onClick={save} title="Save as WAV">
+        <button className={iconBtn()} onClick={save} title="Save as WAV">
           <Download size={17} />
         </button>
       )}
-      <button className="icon-btn" onClick={() => play(null)} title="Close player">
+      <button className={iconBtn()} onClick={() => play(null)} title="Close player">
         <X size={17} />
       </button>
     </footer>

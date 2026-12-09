@@ -24,7 +24,8 @@ export function getTheme(): ThemeMode {
 /** Apply the saved choice. Call once before the first window opens. */
 export function loadTheme(): void {
   const saved = readSettings().theme
-  nativeTheme.themeSource = MODES.includes(saved as ThemeMode) ? (saved as ThemeMode) : 'system'
+  // Light by default; the user can switch to Dark or follow the system.
+  nativeTheme.themeSource = MODES.includes(saved as ThemeMode) ? (saved as ThemeMode) : 'light'
   // Keep window backgrounds in step when the system theme flips while on "system".
   nativeTheme.on('updated', () => {
     for (const w of BrowserWindow.getAllWindows()) w.setBackgroundColor(themeBackground())

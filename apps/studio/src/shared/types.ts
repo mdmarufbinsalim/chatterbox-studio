@@ -84,7 +84,8 @@ export type UpdateState = { current: string } & (
   | { phase: 'downloading'; version: string; percent: number; transferred: number; total: number; bytesPerSecond: number }
   | { phase: 'ready'; version: string }
   | { phase: 'installing'; version: string }
-  | { phase: 'error'; message: string }
+  // version is set when a downloaded update failed to install, so "Try again" can retry the install.
+  | { phase: 'error'; message: string; version?: string }
 )
 
 export type EngineEvent =

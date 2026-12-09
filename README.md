@@ -59,18 +59,19 @@ builds new installers and replaces the previous release, so there is only ever o
 
 ## Features
 
-- **Text to speech** with a script editor, one-click expression tags, voice and model pickers, and sliders
+- **Text to speech** with a script editor: type `/` to insert an expression tag, and open **Advanced** for the voice, model and sliders
 - **Voice cloning** from a 10 to 20 second clip, uploaded or recorded in the app, with a consent check
 - **Generation queue**, so long scripts are split into parts and you can keep working while it runs
 - **History** of everything generated, with playback, search and WAV export
 - **Two models:** Turbo (default, faster, expression tags) and Standard (exaggeration and pace controls)
 - **In-app updates:** the app checks GitHub, shows **Update available**, and **Update now** installs it and restarts
+- **Light and dark themes** (Light by default, or follow the system), and a layout that adapts to narrow windows
 - Every clip carries Resemble's inaudible PerTh watermark
 
 ## How it works
 
 ```
-apps/studio        Electron + React desktop app (the UI and window)
+apps/studio        Electron + React + Tailwind CSS desktop app (the UI and window)
    │  JSON lines over stdin/stdout: a private pipe, no ports or network
    ▼
 packages/engine    Python engine (cbx): loads Chatterbox, runs the job queue, stores voices and history

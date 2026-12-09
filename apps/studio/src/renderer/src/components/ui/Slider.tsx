@@ -1,3 +1,5 @@
+import { cx, fieldLabel, hint as hintClass } from './classes'
+
 interface Props {
   label: string
   hint?: string
@@ -14,10 +16,10 @@ interface Props {
 export function Slider({ label, hint, value, min, max, step, onChange, left, right, disabled }: Props) {
   const pct = ((value - min) / (max - min)) * 100
   return (
-    <label className={`slider ${disabled ? 'is-disabled' : ''}`}>
-      <div className="slider-head">
-        <span className="slider-label">{label}</span>
-        <span className="slider-value">{value.toFixed(step < 0.1 ? 2 : 1)}</span>
+    <label className={cx('mt-3.5 block', disabled && 'opacity-50')}>
+      <div className="flex justify-between">
+        <span className={fieldLabel}>{label}</span>
+        <span className="text-small text-muted tabular-nums">{value.toFixed(step < 0.1 ? 2 : 1)}</span>
       </div>
       <input
         type="range"
@@ -30,12 +32,12 @@ export function Slider({ label, hint, value, min, max, step, onChange, left, rig
         onChange={(e) => onChange(Number(e.target.value))}
       />
       {(left || right) && (
-        <div className="slider-ends">
+        <div className="flex justify-between text-fine text-muted">
           <span>{left}</span>
           <span>{right}</span>
         </div>
       )}
-      {hint && <div className="hint">{hint}</div>}
+      {hint && <div className={hintClass}>{hint}</div>}
     </label>
   )
 }

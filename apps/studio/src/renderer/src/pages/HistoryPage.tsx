@@ -3,6 +3,7 @@ import { useMemo, useState } from 'react'
 import type { HistoryItem } from '../../../shared/types'
 import { forgetAudio } from '../lib/audio'
 import { errorMessage, formatTime, timeAgo } from '../lib/format'
+import { cx, EmptyState, iconBtn, input, PageHead, playBtn, truncate } from '../components/ui'
 import { useStudio } from '../store'
 
 export function HistoryPage() {
@@ -31,48 +32,55 @@ export function HistoryPage() {
   }
 
   return (
-    <div className="page">
-      <header className="page-head row">
-        <div>
-          <h1>History</h1>
-          <p className="muted">Everything you've generated, stored on this computer.</p>
+    <div className="max-w-275 px-4 pt-5 pb-10 sm:px-8 sm:pt-7">
+      <PageHead title="History" subtitle="Everything you've generated, stored on this computer.">
+        <div className="relative w-full sm:w-70">
+          <Search size={15} className="absolute top-2.75 left-2.75 text-muted" />
+          <input
+            className={cx(input, 'pl-8.25')}
+            placeholder="Search text or voice"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+          />
         </div>
-        <div className="search">
-          <Search size={15} />
-          <input className="input" placeholder="Search text or voice" value={query} onChange={(e) => setQuery(e.target.value)} />
-        </div>
-      </header>
+      </PageHead>
 
       {items.length === 0 ? (
-        <div className="empty">
-          <HistoryIcon size={26} />
-          <h3>{history.length ? 'No matches' : 'Nothing generated yet'}</h3>
-          <p className="muted">{history.length ? 'Try another search.' : 'Generated speech will show up here.'}</p>
-        </div>
+        <EmptyState
+          icon={<HistoryIcon size={26} />}
+          title={history.length ? 'No matches' : 'Nothing generated yet'}
+          text={history.length ? 'Try another search.' : 'Generated speech will show up here.'}
+        />
       ) : (
-        <div className="history-list">
+        <div className="flex flex-col overflow-hidden rounded-xl border border-line bg-surface">
           {items.map((h) => {
             const active = nowPlaying?.kind === 'history' && nowPlaying.id === h.id
             return (
-              <div key={h.id} className={`history-row ${active ? 'active' : ''}`}>
+              <div
+                key={h.id}
+                className={cx(
+                  'flex items-center gap-3 border-t border-line px-3.5 py-3 first:border-t-0 hover:bg-surface-2',
+                  active && 'bg-surface-2'
+                )}
+              >
                 <button
-                  className="play-btn small"
+                  className={playBtn(true)}
                   aria-label={active ? 'Playing' : 'Play'}
                   onClick={() => play({ kind: 'history', id: h.id, title: h.text, subtitle: `${h.voice_name} · ${timeAgo(h.created)}` })}
                 >
                   {active ? <Pause size={15} /> : <Play size={15} />}
                 </button>
-                <div className="history-main">
-                  <div className="history-text">{h.text}</div>
-                  <div className="small muted">
+                <div className="min-w-0 flex-1">
+                  <div className={cx(truncate, 'mb-0.5')}>{h.text}</div>
+                  <div className="text-small text-muted">
                     {h.voice_name} · {h.model === 'turbo' ? 'Turbo' : 'Standard'} · {formatTime(h.audio_seconds)} audio ·
                     made in {Math.round(h.generate_seconds)} s · {timeAgo(h.created)}
                   </div>
                 </div>
-                <button className="icon-btn" title="Save as WAV" onClick={() => save(h)}>
+                <button className={iconBtn()} title="Save as WAV" onClick={() => save(h)}>
                   <Download size={16} />
                 </button>
-                <button className="icon-btn danger" title="Delete" onClick={() => remove(h)}>
+                <button className={iconBtn({ danger: true })} title="Delete" onClick={() => remove(h)}>
                   <Trash2 size={16} />
                 </button>
               </div>
