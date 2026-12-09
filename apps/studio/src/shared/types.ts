@@ -74,12 +74,26 @@ export type EngineState =
   | { phase: 'ready'; status: EngineStatus }
   | { phase: 'crashed'; message: string; log: string }
 
+/** In-app update lifecycle (see src/main/updater.ts). `current` is the running version. */
+export type UpdateState = { current: string } & (
+  | { phase: 'unsupported'; reason: string }
+  | { phase: 'idle' }
+  | { phase: 'checking' }
+  | { phase: 'up-to-date'; checkedAt: number }
+  | { phase: 'available'; version: string; notes: string; releaseDate: string; size: number | null }
+  | { phase: 'downloading'; version: string; percent: number; transferred: number; total: number; bytesPerSecond: number }
+  | { phase: 'ready'; version: string }
+  | { phase: 'installing'; version: string }
+  | { phase: 'error'; message: string }
+)
+
 export type EngineEvent =
   | { event: 'ready'; data: EngineStatus }
   | { event: 'status'; data: EngineStatus }
   | { event: 'job'; data: Job }
   | { event: 'download'; data: ModelInfo }
   | { event: 'state'; data: EngineState }
+  | { event: 'update'; data: UpdateState }
 
 export interface AddVoiceInput {
   wav: ArrayBuffer
@@ -97,5 +111,9 @@ export interface StudioApi {
   readAudio(kind: 'voices' | 'history', id: string): Promise<Uint8Array>
   saveAudio(historyId: string, suggestedName: string): Promise<string | null>
   openDataFolder(): Promise<void>
+  updateState(): Promise<UpdateState>
+  checkForUpdates(): Promise<UpdateState>
+  updateNow(): Promise<void>
+  openReleasesPage(): Promise<void>
   platform: string
 }

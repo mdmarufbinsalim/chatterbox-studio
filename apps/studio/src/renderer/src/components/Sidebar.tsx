@@ -1,5 +1,6 @@
 import { AudioLines, FolderOpen, History, Mic2 } from 'lucide-react'
 import { useStudio, type Page } from '../store'
+import { UpdateNotice } from './Updates'
 
 const NAV: { id: Page; label: string; icon: typeof AudioLines }[] = [
   { id: 'speech', label: 'Text to Speech', icon: AudioLines },
@@ -47,6 +48,7 @@ export function Sidebar() {
       </nav>
 
       <div className="sidebar-foot">
+        <UpdateNotice />
         <div className="engine-status" title={status?.data_dir}>
           <span className={dot} />
           <span>{label}</span>

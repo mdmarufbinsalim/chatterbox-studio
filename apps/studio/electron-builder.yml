@@ -1,7 +1,9 @@
 appId: io.github.mdmarufbinsalim.chatterboxstudio
 productName: Chatterbox Studio
 executableName: chatterbox-studio
-artifactName: Chatterbox-Studio-${version}-${os}-${arch}.${ext}
+# No version in file names, so https://github.com/<owner>/<repo>/releases/latest/download/<file>
+# always points at the newest build (used by the README install commands).
+artifactName: Chatterbox-Studio-${os}-${arch}.${ext}
 copyright: Copyright © 2026 mdmarufbinsalim
 
 directories:
@@ -17,6 +19,13 @@ extraResources:
   - from: ../../packages/engine/dist/cbx-engine
     to: engine
     filter: ['**/*']
+
+# In-app updates (electron-updater) read latest.yml / latest-linux.yml from the latest GitHub release.
+publish:
+  provider: github
+  owner: mdmarufbinsalim
+  repo: chatterbox-studio
+  releaseType: release
 
 asar: true
 compression: normal

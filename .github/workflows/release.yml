@@ -80,10 +80,13 @@ jobs:
           name: installers-${{ matrix.name }}
           if-no-files-found: error
           compression-level: 0
+          # latest*.yml and *.blockmap are what the in-app updater reads.
           path: |
             apps/studio/release/*.AppImage
             apps/studio/release/*.deb
             apps/studio/release/*.exe
+            apps/studio/release/*.blockmap
+            apps/studio/release/latest*.yml
 
   release:
     name: Publish release
@@ -98,21 +101,36 @@ jobs:
           path: installers
           merge-multiple: true
 
+      - name: Write release notes
+        env:
+          REPO_URL: ${{ github.server_url }}/${{ github.repository }}
+        run: |
+          {
+            echo "## What's new"
+            echo
+            # One line per commit in this push (newest first), skipping merge commits.
+            jq -r '(.commits // []) | reverse | .[] | select(.message | startswith("Merge") | not) | "- " + (.message | split("\n")[0])' "$GITHUB_EVENT_PATH" | head -30
+            echo
+            echo "Built from ${GITHUB_SHA::7} on $(date -u +"%Y-%m-%d %H:%M UTC")."
+            echo
+            echo "## Install"
+            echo
+            echo "Already installed? The app offers this update by itself (sidebar, **Update available**)."
+            echo
+            echo "| Platform | File |"
+            echo "|---|---|"
+            echo "| Windows 10/11 (x64) | \`Chatterbox-Studio-win-x64.exe\` |"
+            echo "| Linux (x64), any distro | \`Chatterbox-Studio-linux-x86_64.AppImage\` |"
+            echo "| Debian / Ubuntu | \`Chatterbox-Studio-linux-amd64.deb\` |"
+            echo
+            echo "Install commands are in the [README](${REPO_URL}#install). On first launch the app downloads the"
+            echo "Chatterbox Turbo voice model (about 3 GB) once, then works offline."
+          } > notes.md
+          cat notes.md
+
       - name: Create release
         run: |
           ls -la installers
-          cat > notes.md <<NOTES
-          Built from ${GITHUB_SHA::7} on $(date -u +"%Y-%m-%d %H:%M UTC").
-
-          | Platform | File |
-          |---|---|
-          | Windows 10/11 (x64) | \`Chatterbox-Studio-${VERSION}-win-x64.exe\` (installer) |
-          | Linux (x64), any distro | \`Chatterbox-Studio-${VERSION}-linux-x86_64.AppImage\` (run \`chmod +x\` on it, then open it) |
-          | Debian / Ubuntu | \`Chatterbox-Studio-${VERSION}-linux-amd64.deb\` |
-
-          On first launch the app downloads the Chatterbox Turbo voice model (about 3 GB) once, then works offline.
-          It needs about 6 GB of free RAM while generating.
-          NOTES
           gh release create "v${VERSION}" installers/* \
             --title "Chatterbox Studio ${VERSION}" \
             --notes-file notes.md \

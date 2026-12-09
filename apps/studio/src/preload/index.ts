@@ -14,6 +14,10 @@ const api: StudioApi = {
   readAudio: (kind, id) => ipcRenderer.invoke('audio:read', kind, id),
   saveAudio: (historyId, name) => ipcRenderer.invoke('audio:save', historyId, name),
   openDataFolder: () => ipcRenderer.invoke('app:openData'),
+  updateState: () => ipcRenderer.invoke('update:state'),
+  checkForUpdates: () => ipcRenderer.invoke('update:check'),
+  updateNow: () => ipcRenderer.invoke('update:now'),
+  openReleasesPage: () => ipcRenderer.invoke('update:releases'),
   platform: process.platform
 }
 

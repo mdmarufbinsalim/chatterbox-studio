@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import type { EngineState, EngineStatus, HistoryItem, Job, ModelInfo, Voice } from '../../shared/types'
+import type { EngineState, EngineStatus, HistoryItem, Job, ModelInfo, UpdateState, Voice } from '../../shared/types'
 
 export type Page = 'speech' | 'voices' | 'history'
 
@@ -27,6 +27,9 @@ interface Studio {
   trackJob: (job: Job) => void
   toast: (message: string, tone?: 'info' | 'error') => void
   toasts: { id: number; message: string; tone: 'info' | 'error' }[]
+  update: UpdateState | null
+  updateOpen: boolean
+  setUpdateOpen: (open: boolean) => void
 }
 
 const Ctx = createContext<Studio | null>(null)
@@ -47,6 +50,8 @@ export function StudioProvider({ children }: { children: ReactNode }) {
   const [page, setPage] = useState<Page>('speech')
   const [nowPlaying, setNowPlaying] = useState<NowPlaying | null>(null)
   const [toasts, setToasts] = useState<Studio['toasts']>([])
+  const [update, setUpdate] = useState<UpdateState | null>(null)
+  const [updateOpen, setUpdateOpen] = useState(false)
   const toastId = useRef(0)
 
   const toast = useCallback((message: string, tone: 'info' | 'error' = 'info') => {
@@ -87,8 +92,12 @@ export function StudioProvider({ children }: { children: ReactNode }) {
       }
     }
     window.studio.engineState().then(apply)
+    window.studio.updateState().then(setUpdate)
     return window.studio.onEvent((e) => {
       switch (e.event) {
+        case 'update':
+          setUpdate(e.data)
+          break
         case 'state':
           apply(e.data)
           break
@@ -115,10 +124,10 @@ export function StudioProvider({ children }: { children: ReactNode }) {
   const value = useMemo<Studio>(
     () => ({
       engine, status, models, voices, history, jobs, page, setPage, nowPlaying, play: setNowPlaying,
-      refreshVoices, refreshHistory, refreshModels, trackJob, toast, toasts
+      refreshVoices, refreshHistory, refreshModels, trackJob, toast, toasts, update, updateOpen, setUpdateOpen
     }),
     [engine, status, models, voices, history, jobs, page, nowPlaying, refreshVoices, refreshHistory,
-      refreshModels, trackJob, toast, toasts]
+      refreshModels, trackJob, toast, toasts, update, updateOpen]
   )
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>
 }

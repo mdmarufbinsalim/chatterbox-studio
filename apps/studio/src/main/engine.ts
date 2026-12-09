@@ -133,6 +133,23 @@ export class EngineProcess {
     child.once('exit', () => clearTimeout(timer))
   }
 
+  /** Stop the engine and wait until the process has exited (kills it after 5 s). */
+  stopAndWait(): Promise<void> {
+    const child = this.child
+    if (!child) return Promise.resolve()
+    return new Promise((resolve) => {
+      const timer = setTimeout(() => {
+        child.kill('SIGKILL')
+        resolve()
+      }, 5000)
+      child.once('exit', () => {
+        clearTimeout(timer)
+        resolve()
+      })
+      this.stop()
+    })
+  }
+
   restart(): void {
     this.stop()
     this.child = null

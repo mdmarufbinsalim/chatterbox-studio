@@ -4,16 +4,19 @@ import { join } from 'node:path'
 import { randomUUID } from 'node:crypto'
 import { app, BrowserWindow, dialog, ipcMain, session, shell } from 'electron'
 import { EngineProcess } from './engine'
+import { Updater } from './updater'
 import type { AddVoiceInput, EngineEvent, Voice } from '../shared/types'
+
+const RELEASES_URL = 'https://github.com/mdmarufbinsalim/chatterbox-studio/releases/latest'
 
 const ID_RE = /^[A-Za-z0-9_-]{1,64}$/
 
 let win: BrowserWindow | null = null
 const dataDir = join(app.getPath('userData'), 'data')
 
-const engine = new EngineProcess(dataDir, (e: EngineEvent) => {
-  win?.webContents.send('engine:event', e)
-})
+const send = (e: EngineEvent) => win?.webContents.send('engine:event', e)
+const engine = new EngineProcess(dataDir, send)
+let updater: Updater | null = null
 
 function createWindow(): void {
   win = new BrowserWindow({
@@ -97,11 +100,21 @@ function registerIpc(): void {
   })
 
   ipcMain.handle('app:openData', () => shell.openPath(dataDir))
+
+  ipcMain.handle('update:state', () => updater!.state)
+  ipcMain.handle('update:check', () => updater!.check())
+  ipcMain.handle('update:now', () => updater!.updateNow())
+  ipcMain.handle('update:releases', () => shell.openExternal(RELEASES_URL))
 }
 
 app.whenReady().then(() => {
   // Allow the microphone (for recording voices); deny everything else.
   session.defaultSession.setPermissionRequestHandler((_wc, permission, cb) => cb(permission === 'media'))
+  updater = new Updater(
+    (data) => send({ event: 'update', data }),
+    () => engine.stopAndWait(),
+    () => engine.start()
+  )
   registerIpc()
   engine.start()
   createWindow()

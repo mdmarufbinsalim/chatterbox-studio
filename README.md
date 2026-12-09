@@ -7,19 +7,55 @@ model download, no internet connection is needed.
 Built on [Chatterbox](https://github.com/resemble-ai/chatterbox) by Resemble AI (MIT license). This project is
 not affiliated with Resemble AI.
 
-## Download
+## Install
 
-Get the latest build from [Releases](https://github.com/mdmarufbinsalim/chatterbox-studio/releases/latest):
+These commands always install the newest release. After that, the app updates itself: when a new
+version is out, the sidebar shows **Update available**, and **Update now** downloads it and restarts.
 
-| Platform | File |
-|---|---|
-| Windows 10/11 (x64) | `Chatterbox-Studio-<version>-win-x64.exe` (installer) |
-| Linux (x64), any distro | `Chatterbox-Studio-<version>-linux-x86_64.AppImage` (`chmod +x`, then run it) |
-| Debian / Ubuntu | `Chatterbox-Studio-<version>-linux-amd64.deb` |
+### Windows 10/11 (x64)
 
-Every push to `main` builds new installers and replaces the previous release, so there is only ever one
-release: the latest build. The installers aren't code-signed yet, so Windows SmartScreen may warn on first run
-(choose **More info**, then **Run anyway**).
+In PowerShell:
+
+```powershell
+$installer = "$env:TEMP\Chatterbox-Studio-Setup.exe"
+Invoke-WebRequest -Uri "https://github.com/mdmarufbinsalim/chatterbox-studio/releases/latest/download/Chatterbox-Studio-win-x64.exe" -OutFile $installer
+Start-Process $installer
+```
+
+The installer isn't code-signed yet, so Windows SmartScreen may warn. Choose **More info**, then
+**Run anyway**.
+
+### Linux (x64), any distro: AppImage
+
+```bash
+mkdir -p ~/Applications
+curl -fL -o ~/Applications/Chatterbox-Studio.AppImage \
+  https://github.com/mdmarufbinsalim/chatterbox-studio/releases/latest/download/Chatterbox-Studio-linux-x86_64.AppImage
+chmod +x ~/Applications/Chatterbox-Studio.AppImage
+~/Applications/Chatterbox-Studio.AppImage
+```
+
+AppImages need FUSE 2. If it doesn't start on Ubuntu, install it first: `sudo apt install libfuse2t64`
+on 24.04 and newer, or `sudo apt install libfuse2` on 22.04.
+
+### Debian / Ubuntu: .deb
+
+```bash
+curl -fL -o /tmp/chatterbox-studio.deb \
+  https://github.com/mdmarufbinsalim/chatterbox-studio/releases/latest/download/Chatterbox-Studio-linux-amd64.deb
+sudo apt install /tmp/chatterbox-studio.deb
+```
+
+Then open **Chatterbox Studio** from your app menu. In-app updates of the .deb ask for your password.
+
+### First launch
+
+The app downloads the Chatterbox Turbo voice model (about 3 GB) once, then works fully offline. It needs
+about 6 GB of free RAM while generating.
+
+You can also download the files by hand from
+[Releases](https://github.com/mdmarufbinsalim/chatterbox-studio/releases/latest). Every push to `main`
+builds new installers and replaces the previous release, so there is only ever one release: the latest build.
 
 ## Features
 
@@ -28,6 +64,7 @@ release: the latest build. The installers aren't code-signed yet, so Windows Sma
 - **Generation queue**, so long scripts are split into parts and you can keep working while it runs
 - **History** of everything generated, with playback, search and WAV export
 - **Two models:** Turbo (default, faster, expression tags) and Standard (exaggeration and pace controls)
+- **In-app updates:** the app checks GitHub, shows **Update available**, and **Update now** installs it and restarts
 - Every clip carries Resemble's inaudible PerTh watermark
 
 ## How it works

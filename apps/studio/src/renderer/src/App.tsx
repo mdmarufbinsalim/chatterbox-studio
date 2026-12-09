@@ -2,6 +2,7 @@ import { EngineGate } from './components/EngineGate'
 import { PlayerBar } from './components/PlayerBar'
 import { Sidebar } from './components/Sidebar'
 import { Toasts } from './components/Toasts'
+import { UpdateDialog } from './components/Updates'
 import { HistoryPage } from './pages/HistoryPage'
 import { SpeechPage } from './pages/SpeechPage'
 import { VoicesPage } from './pages/VoicesPage'
@@ -20,6 +21,7 @@ export default function App() {
         </EngineGate>
       </main>
       <PlayerBar />
+      <UpdateDialog />
       <Toasts />
     </div>
   )
