@@ -21,6 +21,7 @@ packages/engine/dist/
 data/
 bench_out/
 *.wav
+!apps/studio/resources/voices/*.wav
 *.flac
 *.mp3
 *.ogg

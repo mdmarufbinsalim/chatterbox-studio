@@ -165,6 +165,7 @@ def cmd_worker(args) -> None:
         data_dir=Path(args.data_dir).expanduser(),
         threads=args.threads,
         preload=None if args.preload == "none" else args.preload,
+        builtin_voices=Path(args.builtin_voices).expanduser() if args.builtin_voices else None,
     )
 
 
@@ -211,6 +212,7 @@ def main() -> None:
     worker.add_argument("--preload", choices=[*core.MODELS, "none"], default="turbo",
                         help="model to load at startup (default turbo)")
     worker.add_argument("--threads", type=int, help="CPU threads for PyTorch")
+    worker.add_argument("--builtin-voices", help="folder with manifest.json and <id>.wav voices shipped with the app")
     worker.set_defaults(func=cmd_worker)
 
     dl = sub.add_parser("download", help="pre-download model weights (otherwise fetched on first use)")

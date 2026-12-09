@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { randomUUID } from 'node:crypto'
 import { app, BrowserWindow, dialog, ipcMain, session, shell } from 'electron'
-import { EngineProcess } from './engine'
+import { builtinVoicesDir, EngineProcess } from './engine'
 import { Updater } from './updater'
 import { getTheme, loadTheme, setTheme, themeBackground } from './theme'
 import type { AddVoiceInput, EngineEvent, ThemeMode, Voice } from '../shared/types'
@@ -55,6 +55,7 @@ function createWindow(): void {
 
 function audioPath(kind: string, id: string): string {
   if ((kind !== 'voices' && kind !== 'history') || !ID_RE.test(id)) throw new Error('invalid audio id')
+  if (kind === 'voices' && id.startsWith('builtin-')) return join(builtinVoicesDir(), `${id}.wav`)
   return join(dataDir, kind, `${id}.wav`)
 }
 

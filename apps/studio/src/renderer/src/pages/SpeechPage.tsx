@@ -7,6 +7,7 @@ import { ScriptEditor } from '../components/speech/ScriptEditor'
 import { btn, card, cx } from '../components/ui'
 import { errorMessage, estimateSeconds } from '../lib/format'
 import {
+  DEFAULT_VOICE_ID,
   loadSpeechSettings,
   saveSpeechSettings,
   SPEECH_DEFAULTS,
@@ -30,10 +31,10 @@ export function SpeechPage() {
   useEffect(() => saveSpeechSettings(settings), [settings])
   useEffect(() => localStorage.setItem(ADVANCED_KEY, advanced ? '1' : '0'), [advanced])
 
-  // Forget a selected voice that was deleted.
+  // A selected voice that was deleted falls back to the default voice.
   useEffect(() => {
-    if (settings.voice_id && voices.length && !voices.some((v) => v.id === settings.voice_id)) {
-      setSettings((s) => ({ ...s, voice_id: null }))
+    if (voices.length && !voices.some((v) => v.id === settings.voice_id)) {
+      setSettings((s) => ({ ...s, voice_id: DEFAULT_VOICE_ID }))
     }
   }, [voices, settings.voice_id])
 
@@ -41,7 +42,7 @@ export function SpeechPage() {
   const isTurbo = settings.model === 'turbo'
   const standardModel = models.find((m) => m.id === 'standard')
   const standardBlocked = !isTurbo && !!standardModel && !standardModel.installed
-  const voiceName = voices.find((v) => v.id === settings.voice_id)?.name ?? 'Default voice'
+  const voiceName = voices.find((v) => v.id === settings.voice_id)?.name ?? 'Ryan'
   const tags = status?.tags ?? []
   const chars = text.trim().length
   const estimate = estimateSeconds(chars, settings.model)

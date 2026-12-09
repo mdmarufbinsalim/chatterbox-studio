@@ -1,0 +1,62 @@
+[
+  {
+    "id": "builtin-ryan",
+    "name": "Ryan",
+    "gender": "male",
+    "accent": "American English",
+    "description": "Male, American English. Piper sample voice.",
+    "duration": 9.91,
+    "license": "CC BY-NC-SA 4.0 (RyanSpeech). Non-commercial use only.",
+    "source": "https://huggingface.co/rhasspy/piper-voices/tree/main/en/en_US/ryan/high"
+  },
+  {
+    "id": "builtin-alan",
+    "name": "Alan",
+    "gender": "male",
+    "accent": "British English",
+    "description": "Male, British English. Piper sample voice.",
+    "duration": 11.31,
+    "license": "All rights reserved (Copyright 2022 Mycroft AI). Not licensed for commercial use.",
+    "source": "https://huggingface.co/rhasspy/piper-voices/tree/main/en/en_GB/alan/medium"
+  },
+  {
+    "id": "builtin-amy",
+    "name": "Amy",
+    "gender": "female",
+    "accent": "American English",
+    "description": "Female, American English. Piper sample voice.",
+    "duration": 10.43,
+    "license": "Mycroft AI mimic3-voices license (see source).",
+    "source": "https://huggingface.co/rhasspy/piper-voices/tree/main/en/en_US/amy/medium"
+  },
+  {
+    "id": "builtin-hfc-female",
+    "name": "HFC Female",
+    "gender": "female",
+    "accent": "American English",
+    "description": "Female, American English. Piper sample voice.",
+    "duration": 8.96,
+    "license": "CC BY-NC-SA 4.0 (Hi-Fi-CAPTAIN, NICT). Non-commercial use only.",
+    "source": "https://huggingface.co/rhasspy/piper-voices/tree/main/en/en_US/hfc_female/medium"
+  },
+  {
+    "id": "builtin-hfc-male",
+    "name": "HFC Male",
+    "gender": "male",
+    "accent": "American English",
+    "description": "Male, American English. Piper sample voice.",
+    "duration": 10.03,
+    "license": "CC BY-NC-SA 4.0 (Hi-Fi-CAPTAIN, NICT). Non-commercial use only.",
+    "source": "https://huggingface.co/rhasspy/piper-voices/tree/main/en/en_US/hfc_male/medium"
+  },
+  {
+    "id": "builtin-lessac",
+    "name": "Lessac",
+    "gender": "female",
+    "accent": "American English",
+    "description": "Female, American English. Piper sample voice.",
+    "duration": 9.29,
+    "license": "Blizzard Challenge 2013 Lessac license (see source).",
+    "source": "https://huggingface.co/rhasspy/piper-voices/tree/main/en/en_US/lessac/medium"
+  }
+]

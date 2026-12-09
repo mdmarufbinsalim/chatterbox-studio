@@ -12,7 +12,7 @@ export function JobQueue({ jobs, voices }: { jobs: Job[]; voices: Voice[] }) {
     <div className="rounded-xl border border-line bg-surface px-4 pt-3.5 pb-1.5">
       <div className={panelTitle}>In progress</div>
       {sorted.map((job) => {
-        const voice = voices.find((v) => v.id === job.voice_id)?.name ?? 'Default voice'
+        const voice = voices.find((v) => v.id === job.voice_id)?.name ?? 'Ryan'
         const pct = job.total ? (job.done / job.total) * 100 : 0
         return (
           <div key={job.id} className="flex items-center gap-3 border-t border-line py-2.5">

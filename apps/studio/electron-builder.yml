@@ -19,6 +19,10 @@ extraResources:
   - from: ../../packages/engine/dist/cbx-engine
     to: engine
     filter: ['**/*']
+  # Built-in voices (Piper samples): read-only reference clips listed in manifest.json.
+  - from: resources/voices
+    to: voices
+    filter: ['**/*']
 
 # In-app updates (electron-updater) read latest.yml / latest-linux.yml from the latest GitHub release.
 publish:

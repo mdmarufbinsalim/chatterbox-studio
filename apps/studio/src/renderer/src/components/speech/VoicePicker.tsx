@@ -1,5 +1,5 @@
 import { ChevronDown } from 'lucide-react'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { Voice } from '../../../../shared/types'
 import { useStudio } from '../../store'
 import { Avatar, cx, truncate } from '../ui'
@@ -12,8 +12,8 @@ export function VoicePicker({
   onChange
 }: {
   voices: Voice[]
-  value: string | null
-  onChange: (id: string | null) => void
+  value: string
+  onChange: (id: string) => void
 }) {
   const { setPage } = useStudio()
   const [open, setOpen] = useState(false)
@@ -29,26 +29,21 @@ export function VoicePicker({
     return () => window.removeEventListener('mousedown', close)
   }, [open])
 
-  const options = useMemo(
-    () => [{ id: null as string | null, name: 'Default voice', description: 'Built into the model' }, ...voices],
-    [voices]
-  )
-
   return (
     <div className="relative" ref={box}>
       <button className={cx(voiceRow, 'border border-line-strong hover:bg-surface-2')} onClick={() => setOpen((o) => !o)}>
-        <Avatar name={selected?.name ?? 'Default'} />
+        <Avatar name={selected?.name ?? 'Ryan'} />
         <div className="min-w-0 flex-1">
-          <div className={cx(truncate, 'font-[550]')}>{selected?.name ?? 'Default voice'}</div>
-          <div className="text-small text-muted">{selected ? `${selected.duration.toFixed(0)} s reference` : 'Built into the model'}</div>
+          <div className={cx(truncate, 'font-[550]')}>{selected?.name ?? 'Ryan'}</div>
+          <div className="text-small text-muted">{selected?.builtin ? 'Built-in voice' : selected ? `${selected.duration.toFixed(0)} s reference` : 'Loading…'}</div>
         </div>
         <ChevronDown size={16} />
       </button>
       {open && (
         <div className="absolute top-[calc(100%+6px)] right-0 left-0 z-20 max-h-85 overflow-auto rounded-xl border border-line bg-surface p-1.5 shadow-pop">
-          {options.map((v) => (
+          {voices.map((v) => (
             <button
-              key={v.id ?? 'default'}
+              key={v.id}
               className={cx(voiceRow, 'hover:bg-surface-2', v.id === value && 'bg-surface-2')}
               onClick={() => {
                 onChange(v.id)

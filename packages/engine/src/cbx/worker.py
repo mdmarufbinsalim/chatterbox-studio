@@ -126,6 +126,36 @@ class Store:
             raise RpcError("not found")
 
 
+DEFAULT_VOICE_ID = "builtin-ryan"
+
+
+class BuiltinVoices:
+    """Read-only voices shipped with the app: <dir>/manifest.json plus <id>.wav for each entry."""
+
+    PREFIX = "builtin-"
+
+    def __init__(self, root: Path | None):
+        self.root = root
+        self.items: dict[str, dict] = {}
+        if not root:
+            return
+        try:
+            entries = json.loads((root / "manifest.json").read_text())
+        except (OSError, json.JSONDecodeError) as e:
+            log(f"built-in voices not loaded from {root}: {e}")
+            return
+        for entry in entries:
+            vid = entry.get("id", "")
+            if vid.startswith(self.PREFIX) and (root / f"{_safe_id(vid)}.wav").is_file():
+                self.items[vid] = {**entry, "builtin": True, "created": 0, "path": str(root / f"{vid}.wav")}
+
+    def get(self, vid: str) -> dict | None:
+        return self.items.get(vid)
+
+    def list(self) -> list[dict]:
+        return list(self.items.values())
+
+
 # ---------------------------------------------------------------- model downloads
 
 
@@ -203,9 +233,10 @@ class Downloader:
 
 
 class Service:
-    def __init__(self, data_dir: Path, channel: Channel, threads: int | None):
+    def __init__(self, data_dir: Path, channel: Channel, threads: int | None, builtin_voices: Path | None = None):
         self.channel = channel
         self.voices = Store(data_dir / "voices")
+        self.builtins = BuiltinVoices(builtin_voices)
         self.history = Store(data_dir / "history")
         self.downloader = Downloader(channel)
         self.engine = Engine(threads=threads)
@@ -295,10 +326,10 @@ class Service:
         kind = req["model"]
         if not self.downloader.installed(kind):
             raise RpcError(f"the {kind} model is not downloaded yet")
-        voice = self.voices.get(req["voice_id"]) if req["voice_id"] else None
-        if req["voice_id"] and not voice:
+        voice = self._voice(req["voice_id"])
+        if not voice:
             raise RpcError("that voice no longer exists")
-        ref = str(self.voices.wav(req["voice_id"])) if voice else None
+        ref = voice["path"]
 
         def progress(done: int, total: int) -> None:
             job["done"], job["total"] = done, total
@@ -325,7 +356,7 @@ class Service:
             "created": _now(),
             "text": req["text"],
             "voice_id": req["voice_id"],
-            "voice_name": voice["name"] if voice else "Default",
+            "voice_name": voice["name"],
             "model": kind,
             "settings": {k: req[k] for k in ("temperature", "top_p", "exaggeration", "cfg", "seed")},
             "audio_seconds": round(result.audio_seconds, 2),
@@ -352,8 +383,23 @@ class Service:
         self.preload(p.get("model", "turbo"))
         return True
 
+    def _voice(self, vid: str) -> dict | None:
+        """A built-in or user voice, with its reference clip path."""
+        builtin = self.builtins.get(vid)
+        if builtin:
+            return builtin
+        meta = self.voices.get(_safe_id(vid))
+        return {**meta, "path": str(self.voices.wav(vid))} if meta else None
+
+    @staticmethod
+    def _not_builtin(vid) -> str:
+        if isinstance(vid, str) and vid.startswith(BuiltinVoices.PREFIX):
+            raise RpcError("built-in voices can't be changed")
+        return _safe_id(vid)
+
     def rpc_voices_list(self, _p):
-        return [{**v, "path": str(self.voices.wav(v["id"]))} for v in self.voices.list()]
+        user = [{**v, "path": str(self.voices.wav(v["id"]))} for v in self.voices.list()]
+        return user + self.builtins.list()
 
     def rpc_voices_add(self, p):
         """Add a voice from an audio file on disk (the app writes uploads/recordings to a temp wav)."""
@@ -387,7 +433,7 @@ class Service:
         return {**meta, "path": str(self.voices.wav(vid))}
 
     def rpc_voices_update(self, p):
-        meta = self.voices.get(_safe_id(p.get("id")))
+        meta = self.voices.get(self._not_builtin(p.get("id")))
         if not meta:
             raise RpcError("voice not found")
         for key, limit in (("name", 60), ("description", 200)):
@@ -399,7 +445,7 @@ class Service:
         return {**meta, "path": str(self.voices.wav(meta["id"]))}
 
     def rpc_voices_delete(self, p):
-        self.voices.delete(_safe_id(p.get("id")))
+        self.voices.delete(self._not_builtin(p.get("id")))
         return True
 
     def rpc_generate(self, p):
@@ -411,9 +457,10 @@ class Service:
         kind = p.get("model", "turbo")
         if kind not in core.MODELS:
             raise RpcError("unknown model")
-        voice_id = p.get("voice_id") or None
-        if voice_id:
-            _safe_id(voice_id)
+        # Always clone a reference voice: the model's own built-in voice is not offered.
+        voice_id = p.get("voice_id") or DEFAULT_VOICE_ID
+        if not self._voice(voice_id):
+            raise RpcError("choose a voice first")
         try:
             seed = int(p.get("seed", 0))
         except (TypeError, ValueError):
@@ -459,10 +506,15 @@ class Service:
         return True
 
 
-def run(data_dir: Path, threads: int | None = None, preload: str | None = "turbo") -> None:
+def run(
+    data_dir: Path,
+    threads: int | None = None,
+    preload: str | None = "turbo",
+    builtin_voices: Path | None = None,
+) -> None:
     channel = Channel()
     data_dir.mkdir(parents=True, exist_ok=True)
-    service = Service(data_dir, channel, threads)
+    service = Service(data_dir, channel, threads, builtin_voices)
     channel.event("ready", service.status())
     if preload:
         service.preload(preload)

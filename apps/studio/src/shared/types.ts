@@ -27,6 +27,12 @@ export interface Voice {
   created: number
   duration: number
   path: string
+  /** Shipped with the app; can't be renamed or deleted. The fields below are set only for these. */
+  builtin?: boolean
+  gender?: 'male' | 'female'
+  accent?: string
+  license?: string
+  source?: string
 }
 
 export interface GenerateParams {

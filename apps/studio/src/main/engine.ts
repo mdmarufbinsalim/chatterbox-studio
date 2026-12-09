@@ -23,6 +23,11 @@ export function engineCommand(): { cmd: string; args: string[] } {
   return { cmd: exe, args: [] }
 }
 
+/** Read-only voices shipped with the app (manifest.json plus one WAV each). */
+export function builtinVoicesDir(): string {
+  return app.isPackaged ? join(process.resourcesPath, 'voices') : join(app.getAppPath(), 'resources', 'voices')
+}
+
 export class EngineProcess {
   private child: ChildProcessWithoutNullStreams | null = null
   private pending = new Map<number, Pending>()
@@ -57,7 +62,10 @@ export class EngineProcess {
       env.HF_HOME = join(app.getPath('userData'), 'models')
     }
 
-    const child = spawn(cmd, [...args, 'worker', '--data-dir', this.dataDir], {
+    const workerArgs = ['worker', '--data-dir', this.dataDir]
+    const voices = builtinVoicesDir()
+    if (existsSync(join(voices, 'manifest.json'))) workerArgs.push('--builtin-voices', voices)
+    const child = spawn(cmd, [...args, ...workerArgs], {
       env,
       windowsHide: true
     })
