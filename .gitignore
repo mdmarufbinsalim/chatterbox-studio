@@ -1,0 +1,48 @@
+# ---- dependencies
+node_modules/
+.pnpm-store/
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# ---- build output
+apps/studio/out/
+apps/studio/dist/
+apps/studio/release/
+packages/engine/build/
+packages/engine/dist/
+*.spec.bak
+*.egg-info/
+
+# ---- local data: voices, generated audio, model weights, benchmark output
+data/
+bench_out/
+*.wav
+*.flac
+*.mp3
+*.ogg
+*.m4a
+*.webm
+*.safetensors
+*.pt
+*.onnx
+
+# ---- logs and environment
+*.log
+npm-debug.log*
+pnpm-debug.log*
+.env
+.env.*
+!.env.example
+
+# ---- editors and OS
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+desktop.ini

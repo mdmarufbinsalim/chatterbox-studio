@@ -1,0 +1,13 @@
+{
+  "name": "chatterbox-studio",
+  "private": true,
+  "description": "Local, offline voice generation desktop app (Windows + Linux) built on Chatterbox TTS",
+  "packageManager": "pnpm@11.9.0",
+  "scripts": {
+    "setup": "uv sync --project packages/engine && pnpm install",
+    "dev": "pnpm --filter studio dev",
+    "typecheck": "pnpm --filter studio typecheck",
+    "build:engine": "uv run --project packages/engine --with pyinstaller python packages/engine/build_engine.py",
+    "dist": "pnpm build:engine && pnpm --filter studio dist"
+  }
+}
