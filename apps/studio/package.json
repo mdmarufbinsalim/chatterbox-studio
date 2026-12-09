@@ -1,9 +1,12 @@
 {
-  "name": "studio",
+  "name": "chatterbox-studio",
   "productName": "Chatterbox Studio",
   "version": "0.1.0",
   "description": "Local, offline voice generation with Chatterbox TTS",
-  "author": "mdmarufbinsalim",
+  "author": {
+    "name": "mdmarufbinsalim",
+    "email": "289575606+mdmarufbinsalim@users.noreply.github.com"
+  },
   "private": true,
   "main": "out/main/index.js",
   "type": "module",
@@ -30,5 +33,7 @@
     "electron-vite": "^6.0.0",
     "typescript": "^5.9.0",
     "vite": "^8.4.2"
-  }
+  },
+  "homepage": "https://github.com/mdmarufbinsalim/chatterbox-studio",
+  "desktopName": "chatterbox-studio.desktop"
 }

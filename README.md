@@ -7,6 +7,20 @@ model download, no internet connection is needed.
 Built on [Chatterbox](https://github.com/resemble-ai/chatterbox) by Resemble AI (MIT license). This project is
 not affiliated with Resemble AI.
 
+## Download
+
+Get the latest build from [Releases](https://github.com/mdmarufbinsalim/chatterbox-studio/releases/latest):
+
+| Platform | File |
+|---|---|
+| Windows 10/11 (x64) | `Chatterbox-Studio-<version>-win-x64.exe` (installer) |
+| Linux (x64), any distro | `Chatterbox-Studio-<version>-linux-x86_64.AppImage` (`chmod +x`, then run it) |
+| Debian / Ubuntu | `Chatterbox-Studio-<version>-linux-amd64.deb` |
+
+Every push to `main` builds new installers and replaces the previous release, so there is only ever one
+release: the latest build. The installers aren't code-signed yet, so Windows SmartScreen may warn on first run
+(choose **More info**, then **Run anyway**).
+
 ## Features
 
 - **Text to speech** with a script editor, one-click expression tags, voice and model pickers, and sliders
@@ -48,6 +62,15 @@ pnpm dev        # starts the app with hot reload; the engine runs from the dev v
 
 On first launch the app asks to download Turbo. During development the models go to the standard
 Hugging Face cache (`~/.cache/huggingface`).
+
+Build installers on your own machine (each OS builds its own; the engine can't be cross-compiled):
+
+```bash
+pnpm dist       # freezes the engine with PyInstaller, then packages the app into apps/studio/release/
+```
+
+CI does the same on GitHub Actions ([.github/workflows/release.yml](.github/workflows/release.yml)) for
+Windows and Linux on every push to `main`.
 
 Useful engine commands for development:
 

@@ -1,0 +1,126 @@
+# On every push to main: build the Windows and Linux installers, publish them as a GitHub release,
+# then delete every older release so only the newest build remains.
+
+name: Release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# A newer push cancels a build that is still running.
+concurrency:
+  group: release
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+env:
+  VERSION: 0.1.${{ github.run_number }}
+
+jobs:
+  build:
+    name: Build (${{ matrix.name }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          - name: Linux
+            os: ubuntu-22.04 # older glibc, so the AppImage runs on more distros
+            engine: packages/engine/dist/cbx-engine/cbx-engine
+            targets: --linux AppImage deb
+          - name: Windows
+            os: windows-latest
+            engine: packages/engine/dist/cbx-engine/cbx-engine.exe
+            targets: --win nsis
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: astral-sh/setup-uv@v10
+        with:
+          python-version: '3.12'
+          enable-cache: true
+          cache-dependency-glob: packages/engine/uv.lock
+
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install engine dependencies
+        run: uv sync --project packages/engine --frozen
+
+      - name: Build engine
+        run: uv run --project packages/engine --with pyinstaller python packages/engine/build_engine.py
+
+      - name: Smoke-test engine
+        run: uv run --project packages/engine python packages/engine/smoke_test.py ${{ matrix.engine }}
+
+      - name: Install app dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build app
+        working-directory: apps/studio
+        run: pnpm exec electron-vite build
+
+      - name: Package installers
+        working-directory: apps/studio
+        run: pnpm exec electron-builder ${{ matrix.targets }} --publish never -c.extraMetadata.version=${{ env.VERSION }}
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: installers-${{ matrix.name }}
+          if-no-files-found: error
+          compression-level: 0
+          path: |
+            apps/studio/release/*.AppImage
+            apps/studio/release/*.deb
+            apps/studio/release/*.exe
+
+  release:
+    name: Publish release
+    needs: build
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          path: installers
+          merge-multiple: true
+
+      - name: Create release
+        run: |
+          ls -la installers
+          cat > notes.md <<NOTES
+          Built from ${GITHUB_SHA::7} on $(date -u +"%Y-%m-%d %H:%M UTC").
+
+          | Platform | File |
+          |---|---|
+          | Windows 10/11 (x64) | \`Chatterbox-Studio-${VERSION}-win-x64.exe\` (installer) |
+          | Linux (x64), any distro | \`Chatterbox-Studio-${VERSION}-linux-x86_64.AppImage\` (run \`chmod +x\` on it, then open it) |
+          | Debian / Ubuntu | \`Chatterbox-Studio-${VERSION}-linux-amd64.deb\` |
+
+          On first launch the app downloads the Chatterbox Turbo voice model (about 3 GB) once, then works offline.
+          It needs about 6 GB of free RAM while generating.
+          NOTES
+          gh release create "v${VERSION}" installers/* \
+            --title "Chatterbox Studio ${VERSION}" \
+            --notes-file notes.md \
+            --target "${GITHUB_SHA}" \
+            --latest
+
+      - name: Delete older releases
+        run: |
+          gh release list --limit 200 --json tagName --jq '.[].tagName' | while read -r tag; do
+            if [ "$tag" != "v${VERSION}" ]; then
+              echo "deleting $tag"
+              gh release delete "$tag" --cleanup-tag --yes
+            fi
+          done

@@ -1,0 +1,54 @@
+appId: io.github.mdmarufbinsalim.chatterboxstudio
+productName: Chatterbox Studio
+executableName: chatterbox-studio
+artifactName: Chatterbox-Studio-${version}-${os}-${arch}.${ext}
+copyright: Copyright © 2026 mdmarufbinsalim
+
+directories:
+  output: release
+  buildResources: build
+
+files:
+  - out/**
+  - package.json
+
+# The frozen Python engine (built by `pnpm build:engine`) ships next to the app, outside the asar archive.
+extraResources:
+  - from: ../../packages/engine/dist/cbx-engine
+    to: engine
+    filter: ['**/*']
+
+asar: true
+compression: normal
+npmRebuild: false
+
+linux:
+  target:
+    - AppImage
+    - deb
+  category: AudioVideo
+  icon: build/icon.png
+  synopsis: Offline voice generation and voice cloning
+  description: Generate speech offline with Chatterbox TTS. Clone voices, add expressions like laugh or sigh, and keep everything on your computer.
+  syncDesktopName: true
+  maintainer: mdmarufbinsalim <289575606+mdmarufbinsalim@users.noreply.github.com>
+
+deb:
+  depends:
+    - libgtk-3-0
+    - libnss3
+    - libasound2
+
+win:
+  target:
+    - target: nsis
+      arch: [x64]
+  icon: build/icon.ico
+
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  shortcutName: Chatterbox Studio
+  deleteAppDataOnUninstall: false

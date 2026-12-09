@@ -21,6 +21,12 @@ uv run cbx download [turbo] [standard]    # fetch model weights
 uv run cbx bench --ref voice.wav          # speed benchmark (see BENCHMARK.md)
 ```
 
+## Bundling
+
+`build_engine.py` freezes the engine with PyInstaller into `dist/cbx-engine/` (about 1.7 GB on disk and
+0.5 GB compressed, mostly PyTorch). electron-builder copies that folder into the app's resources.
+`smoke_test.py` checks that a built engine starts and answers over stdio, without needing model weights.
+
 ## Worker protocol
 
 ```
