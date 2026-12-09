@@ -24,6 +24,9 @@ jobs:
     name: Build (${{ matrix.name }})
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash # same shell on Windows too; PowerShell mangles arguments like -c.key=value
     strategy:
       fail-fast: true
       matrix:
@@ -70,7 +73,7 @@ jobs:
 
       - name: Package installers
         working-directory: apps/studio
-        run: pnpm exec electron-builder ${{ matrix.targets }} --publish never -c.extraMetadata.version=${{ env.VERSION }}
+        run: pnpm exec electron-builder ${{ matrix.targets }} --publish never --config.extraMetadata.version=${{ env.VERSION }}
 
       - uses: actions/upload-artifact@v7
         with:
